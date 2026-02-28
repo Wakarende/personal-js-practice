@@ -13,7 +13,7 @@ function calculateStreak(sessionDates: Set<string>): number {
   const today = new Date()
   const todayStr = toDateStr(today)
 
-  let cursor = new Date(today)
+  const cursor = new Date(today)
   if (!sessionDates.has(todayStr)) {
     cursor.setDate(cursor.getDate() - 1)
     if (!sessionDates.has(toDateStr(cursor))) return 0
@@ -218,6 +218,22 @@ export default async function Home() {
               {label}
             </Link>
           ))}
+        </div>
+
+        {/* ── Report link ── */}
+        <div style={{ textAlign: 'center', marginTop: '28px' }}>
+          <Link
+            href="/report"
+            style={{
+              fontFamily: 'var(--font-space-mono), monospace',
+              fontSize: '10px',
+              color: '#2e2e2e',
+              letterSpacing: '0.1em',
+              textDecoration: 'none',
+            }}
+          >
+            Generate Progress Report →
+          </Link>
         </div>
 
       </div>
