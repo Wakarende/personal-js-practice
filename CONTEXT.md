@@ -98,12 +98,13 @@ These are not soft suggestions. The app enforces them. Joy cannot unlock Stage 2
 - Custom problems can have manual marking (Joy marks herself) OR Joy can add test cases
 
 ### 5. Discussion Mode
-- After submitting a solution, Joy is asked 1-2 conceptual questions about what she just coded
-- She types her answer in plain English (no code required)
-- Her answer is sent to Claude API for assessment
-- Claude returns: a score (0-100), what she got right, what was missing or wrong, and the model answer
-- This is NOT a pass/fail — it's formative. She learns from the feedback.
-- Discussion mode is optional per session but logged if skipped
+- After submitting a solution, Joy clicks "Discuss" to open an in-app chat
+- The chat opens with Claude already knowing: the problem, her submitted code, her test results
+- Claude asks the opening discussion question from the database as a conversation starter
+- Claude then follows up based on what Joy actually says — probing, challenging, filling gaps
+- This is a real conversation, not a form. Claude should ask follow-up questions, not just validate answers.
+- Discussion is optional per session but whether it was attempted is logged
+- Score (0-100) is assessed by Claude at the end of the conversation based on overall understanding shown
 
 ### 6. Problem Bank
 - Problems are stored in Supabase

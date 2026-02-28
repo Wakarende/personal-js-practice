@@ -1,0 +1,656 @@
+[
+  {
+    "title": "Check Type",
+    "body": "Write a function called `checkType` that takes any value and returns a string describing its type.\n\nReturn \"number\" if the value is a number, \"string\" if it is a string, \"boolean\" if it is a boolean, and \"other\" for anything else (arrays, objects, null, etc.).\n\nExamples:\n- checkType(42) → \"number\"\n- checkType(\"hello\") → \"string\"\n- checkType(true) → \"boolean\"\n- checkType([1, 2]) → \"other\"",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function checkType(value) {\n  // your code here\n}\n\nconsole.log(checkType(42));       // \"number\"\nconsole.log(checkType(\"hello\")); // \"string\"",
+    "hints": [
+      "Think about how JavaScript lets you check what type a value is — there is a built-in keyword that does this.",
+      "Use the `typeof` keyword. It returns a string: \"number\", \"string\", \"boolean\", \"object\", etc.",
+      "Write if/else if statements: if (typeof value === \"number\") return \"number\"; — chain for string and boolean, then return \"other\" at the end."
+    ],
+    "tests": [
+      { "description": "checkType(42) should return \"number\"", "fn_name": "checkType", "args": [42], "expected": "number" },
+      { "description": "checkType(\"hello\") should return \"string\"", "fn_name": "checkType", "args": ["hello"], "expected": "string" },
+      { "description": "checkType(true) should return \"boolean\"", "fn_name": "checkType", "args": [true], "expected": "boolean" },
+      { "description": "checkType([1, 2]) should return \"other\"", "fn_name": "checkType", "args": [[1, 2]], "expected": "other" }
+    ],
+    "discussion_questions": [
+      { "question": "What does the `typeof` operator do in JavaScript, and can you think of any case where its output might be surprising?" }
+    ],
+    "tags": ["variables", "typeof", "data-types"]
+  },
+  {
+    "title": "Is Number",
+    "body": "Write a function called `isNumber` that takes any value and returns `true` if the value is of type number, and `false` otherwise.\n\nExamples:\n- isNumber(42) → true\n- isNumber(\"42\") → false\n- isNumber(3.14) → true\n- isNumber(true) → false",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function isNumber(value) {\n  // your code here\n}\n\nconsole.log(isNumber(42));    // true\nconsole.log(isNumber(\"42\")); // false",
+    "hints": [
+      "Think about how you can check the type of a value in JavaScript.",
+      "Use `typeof value` and compare it to the string \"number\".",
+      "Return the result of the comparison directly: `return typeof value === \"number\";`"
+    ],
+    "tests": [
+      { "description": "isNumber(42) should return true", "fn_name": "isNumber", "args": [42], "expected": true },
+      { "description": "isNumber(\"42\") should return false", "fn_name": "isNumber", "args": ["42"], "expected": false },
+      { "description": "isNumber(3.14) should return true", "fn_name": "isNumber", "args": [3.14], "expected": true },
+      { "description": "isNumber(true) should return false", "fn_name": "isNumber", "args": [true], "expected": false }
+    ],
+    "discussion_questions": [
+      { "question": "Why does isNumber(\"42\") return false even though \"42\" looks like a number? What is the difference between the value 42 and the string \"42\" in JavaScript?" }
+    ],
+    "tags": ["variables", "typeof", "data-types", "booleans"]
+  },
+  {
+    "title": "Describe Value",
+    "body": "Write a function called `describeValue` that takes any value and returns a sentence describing it.\n\nThe sentence should follow this pattern: `\"The value [value] is a [type]\"`\n\nUse `typeof` to get the type. For this problem, you only need to handle: number, string, and boolean.\n\nExamples:\n- describeValue(42) → \"The value 42 is a number\"\n- describeValue(\"hello\") → \"The value hello is a string\"\n- describeValue(true) → \"The value true is a boolean\"",
+    "difficulty": 2,
+    "stage": 1,
+    "starter_code": "function describeValue(value) {\n  // your code here\n}\n\nconsole.log(describeValue(42));      // \"The value 42 is a number\"\nconsole.log(describeValue(\"hello\")); // \"The value hello is a string\"",
+    "hints": [
+      "You need to combine the value and its type into a single string. Think about how to join strings together.",
+      "Use `typeof value` to get the type, then build the sentence using string concatenation or a template literal.",
+      "Try: return `The value ${value} is a ${typeof value}`; — template literals use backticks and ${} to insert values."
+    ],
+    "tests": [
+      { "description": "describeValue(42) should return \"The value 42 is a number\"", "fn_name": "describeValue", "args": [42], "expected": "The value 42 is a number" },
+      { "description": "describeValue(\"hello\") should return \"The value hello is a string\"", "fn_name": "describeValue", "args": ["hello"], "expected": "The value hello is a string" },
+      { "description": "describeValue(true) should return \"The value true is a boolean\"", "fn_name": "describeValue", "args": [true], "expected": "The value true is a boolean" }
+    ],
+    "discussion_questions": [
+      { "question": "You used a template literal (backticks) or string concatenation to build the sentence. What is the difference between the two approaches, and when would you prefer one over the other?" }
+    ],
+    "tags": ["variables", "typeof", "strings", "template-literals"]
+  },
+  {
+    "title": "Shout",
+    "body": "Write a function called `shout` that takes a string and returns it converted to all uppercase letters.\n\nExamples:\n- shout(\"hello\") → \"HELLO\"\n- shout(\"hello world\") → \"HELLO WORLD\"\n- shout(\"\") → \"\"",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function shout(str) {\n  // your code here\n}\n\nconsole.log(shout(\"hello\"));        // \"HELLO\"\nconsole.log(shout(\"hello world\")); // \"HELLO WORLD\"",
+    "hints": [
+      "Strings in JavaScript have built-in methods you can call on them. One of them converts all letters to uppercase.",
+      "Look up the `.toUpperCase()` string method.",
+      "Call the method on the string and return the result: `return str.toUpperCase();`"
+    ],
+    "tests": [
+      { "description": "shout(\"hello\") should return \"HELLO\"", "fn_name": "shout", "args": ["hello"], "expected": "HELLO" },
+      { "description": "shout(\"hello world\") should return \"HELLO WORLD\"", "fn_name": "shout", "args": ["hello world"], "expected": "HELLO WORLD" },
+      { "description": "shout(\"\") should return \"\"", "fn_name": "shout", "args": [""], "expected": "" },
+      { "description": "shout(\"Good Morning\") should return \"GOOD MORNING\"", "fn_name": "shout", "args": ["Good Morning"], "expected": "GOOD MORNING" }
+    ],
+    "discussion_questions": [
+      { "question": "String methods like `.toUpperCase()` don't change the original string — they return a new one. Why do you think strings work this way in JavaScript?" }
+    ],
+    "tags": ["strings", "string-methods"]
+  },
+  {
+    "title": "Clean Input",
+    "body": "Write a function called `cleanInput` that takes a string and returns it with leading and trailing whitespace removed, and all letters converted to lowercase.\n\nThis is a common operation when handling user input — someone might type \" Hello \" and you want \"hello\".\n\nExamples:\n- cleanInput(\"  Hello  \") → \"hello\"\n- cleanInput(\"  WORLD  \") → \"world\"\n- cleanInput(\"CLEAN\") → \"clean\"",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function cleanInput(str) {\n  // your code here\n}\n\nconsole.log(cleanInput(\"  Hello  \")); // \"hello\"\nconsole.log(cleanInput(\"  WORLD  \")); // \"world\"",
+    "hints": [
+      "You need to do two things to the string: remove whitespace from the edges, and convert to lowercase. You can chain these together.",
+      "Use `.trim()` to remove whitespace from both ends, and `.toLowerCase()` to convert to lowercase.",
+      "Chain both methods on one line: `return str.trim().toLowerCase();`"
+    ],
+    "tests": [
+      { "description": "cleanInput(\"  Hello  \") should return \"hello\"", "fn_name": "cleanInput", "args": ["  Hello  "], "expected": "hello" },
+      { "description": "cleanInput(\"  WORLD  \") should return \"world\"", "fn_name": "cleanInput", "args": ["  WORLD  "], "expected": "world" },
+      { "description": "cleanInput(\"CLEAN\") should return \"clean\"", "fn_name": "cleanInput", "args": ["CLEAN"], "expected": "clean" },
+      { "description": "cleanInput(\"  no change needed  \") should return \"no change needed\"", "fn_name": "cleanInput", "args": ["  no change needed  "], "expected": "no change needed" }
+    ],
+    "discussion_questions": [
+      { "question": "Why is cleaning user input like this important in real applications? What problems could occur if you used raw input without trimming or normalising it?" }
+    ],
+    "tags": ["strings", "string-methods"]
+  },
+  {
+    "title": "Get First Word",
+    "body": "Write a function called `getFirstWord` that takes a string and returns the first word.\n\nWords are separated by a single space. If there is only one word (no spaces), return the whole string.\n\nExamples:\n- getFirstWord(\"Hello World\") → \"Hello\"\n- getFirstWord(\"The quick brown fox\") → \"The\"\n- getFirstWord(\"JavaScript\") → \"JavaScript\"",
+    "difficulty": 2,
+    "stage": 1,
+    "starter_code": "function getFirstWord(str) {\n  // your code here\n}\n\nconsole.log(getFirstWord(\"Hello World\"));        // \"Hello\"\nconsole.log(getFirstWord(\"The quick brown fox\")); // \"The\"",
+    "hints": [
+      "Think about how you could break the string into individual parts — one part per word.",
+      "Use `.split(\" \")` to split the string by spaces. This returns an array of words.",
+      "After splitting, access the first element of the resulting array with `[0]` and return it."
+    ],
+    "tests": [
+      { "description": "getFirstWord(\"Hello World\") should return \"Hello\"", "fn_name": "getFirstWord", "args": ["Hello World"], "expected": "Hello" },
+      { "description": "getFirstWord(\"The quick brown fox\") should return \"The\"", "fn_name": "getFirstWord", "args": ["The quick brown fox"], "expected": "The" },
+      { "description": "getFirstWord(\"JavaScript\") should return \"JavaScript\"", "fn_name": "getFirstWord", "args": ["JavaScript"], "expected": "JavaScript" }
+    ],
+    "discussion_questions": [
+      { "question": "The `.split()` method converts a string into an array. Can you explain in your own words what `.split(\" \")` does and what the resulting array looks like for a multi-word sentence?" }
+    ],
+    "tags": ["strings", "string-methods"]
+  },
+  {
+    "title": "Contains Word",
+    "body": "Write a function called `containsWord` that takes a sentence and a word, and returns `true` if the sentence contains that word (or substring), and `false` if it does not.\n\nThis check is case-sensitive — \"World\" and \"world\" are different.\n\nExamples:\n- containsWord(\"Hello World\", \"World\") → true\n- containsWord(\"Hello World\", \"world\") → false\n- containsWord(\"JavaScript is fun\", \"Script\") → true\n- containsWord(\"Hello World\", \"goodbye\") → false",
+    "difficulty": 2,
+    "stage": 1,
+    "starter_code": "function containsWord(sentence, word) {\n  // your code here\n}\n\nconsole.log(containsWord(\"Hello World\", \"World\"));  // true\nconsole.log(containsWord(\"Hello World\", \"world\"));  // false",
+    "hints": [
+      "Strings have a method that checks whether one string appears inside another. Think about what that might be called.",
+      "Use the `.includes()` method — it returns true or false.",
+      "Call it on the sentence and pass the word as the argument: `return sentence.includes(word);`"
+    ],
+    "tests": [
+      { "description": "containsWord(\"Hello World\", \"World\") should return true", "fn_name": "containsWord", "args": ["Hello World", "World"], "expected": true },
+      { "description": "containsWord(\"Hello World\", \"world\") should return false", "fn_name": "containsWord", "args": ["Hello World", "world"], "expected": false },
+      { "description": "containsWord(\"JavaScript is fun\", \"Script\") should return true", "fn_name": "containsWord", "args": ["JavaScript is fun", "Script"], "expected": true },
+      { "description": "containsWord(\"Hello World\", \"goodbye\") should return false", "fn_name": "containsWord", "args": ["Hello World", "goodbye"], "expected": false }
+    ],
+    "discussion_questions": [
+      { "question": "The `.includes()` method does a substring check, not a whole-word check. That means containsWord(\"JavaScript\", \"Script\") returns true. Is this always the right behaviour? How would the function need to change if you only wanted to match full words?" }
+    ],
+    "tags": ["strings", "string-methods", "booleans"]
+  },
+  {
+    "title": "Truncate",
+    "body": "Write a function called `truncate` that takes a string and a maximum length. If the string is longer than the max length, return the first `maxLength` characters followed by `\"..\"`. Otherwise return the string unchanged.\n\nExamples:\n- truncate(\"Hello World\", 5) → \"Hello..\"\n- truncate(\"Hi\", 5) → \"Hi\"\n- truncate(\"JavaScript\", 4) → \"Java..\"\n- truncate(\"Short\", 10) → \"Short\"",
+    "difficulty": 3,
+    "stage": 1,
+    "starter_code": "function truncate(str, maxLength) {\n  // your code here\n}\n\nconsole.log(truncate(\"Hello World\", 5)); // \"Hello..\"\nconsole.log(truncate(\"Hi\", 5));          // \"Hi\"",
+    "hints": [
+      "You need to check whether the string is too long, and if it is, cut it down and add something to the end.",
+      "Use an if statement to compare `str.length` with `maxLength`. Use `.slice(0, maxLength)` to get the first characters.",
+      "If str.length > maxLength, return `str.slice(0, maxLength) + \"..\"`. Otherwise return str as-is."
+    ],
+    "tests": [
+      { "description": "truncate(\"Hello World\", 5) should return \"Hello..\"", "fn_name": "truncate", "args": ["Hello World", 5], "expected": "Hello.." },
+      { "description": "truncate(\"Hi\", 5) should return \"Hi\"", "fn_name": "truncate", "args": ["Hi", 5], "expected": "Hi" },
+      { "description": "truncate(\"JavaScript\", 4) should return \"Java..\"", "fn_name": "truncate", "args": ["JavaScript", 4], "expected": "Java.." },
+      { "description": "truncate(\"Short\", 10) should return \"Short\"", "fn_name": "truncate", "args": ["Short", 10], "expected": "Short" }
+    ],
+    "discussion_questions": [
+      { "question": "This function combines a conditional check with string slicing. Walk me through your logic — what does your if condition check, and what happens in each branch?" }
+    ],
+    "tags": ["strings", "string-methods", "conditionals"]
+  },
+  {
+    "title": "Celsius to Fahrenheit",
+    "body": "Write a function called `toFahrenheit` that takes a temperature in Celsius and converts it to Fahrenheit.\n\nThe formula is: `(celsius * 9 / 5) + 32`\n\nExamples:\n- toFahrenheit(0) → 32\n- toFahrenheit(100) → 212\n- toFahrenheit(-40) → -40\n- toFahrenheit(37) → 98.6",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function toFahrenheit(celsius) {\n  // your code here\n}\n\nconsole.log(toFahrenheit(0));   // 32\nconsole.log(toFahrenheit(100)); // 212",
+    "hints": [
+      "This is a straightforward maths problem — you just need to apply the formula correctly using arithmetic operators.",
+      "The formula is (celsius * 9 / 5) + 32. JavaScript uses * for multiplication and / for division.",
+      "Store the result in a variable and return it: `const result = (celsius * 9 / 5) + 32; return result;`"
+    ],
+    "tests": [
+      { "description": "toFahrenheit(0) should return 32", "fn_name": "toFahrenheit", "args": [0], "expected": 32 },
+      { "description": "toFahrenheit(100) should return 212", "fn_name": "toFahrenheit", "args": [100], "expected": 212 },
+      { "description": "toFahrenheit(-40) should return -40", "fn_name": "toFahrenheit", "args": [-40], "expected": -40 },
+      { "description": "toFahrenheit(37) should return 98.6", "fn_name": "toFahrenheit", "args": [37], "expected": 98.6 }
+    ],
+    "discussion_questions": [
+      { "question": "The test toFahrenheit(-40) returns -40 — that means -40 Celsius and -40 Fahrenheit are the same temperature. Did that surprise you? What does this tell you about the two scales?" }
+    ],
+    "tags": ["numbers", "arithmetic"]
+  },
+  {
+    "title": "Is Even",
+    "body": "Write a function called `isEven` that takes a number and returns `true` if the number is even, and `false` if it is odd.\n\nA number is even if it has no remainder when divided by 2.\n\nExamples:\n- isEven(4) → true\n- isEven(7) → false\n- isEven(0) → true\n- isEven(-2) → true",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function isEven(n) {\n  // your code here\n}\n\nconsole.log(isEven(4)); // true\nconsole.log(isEven(7)); // false",
+    "hints": [
+      "Think about how you would check if a number divides evenly by 2. What does \"no remainder\" mean in code?",
+      "Use the modulo operator `%` — it gives you the remainder after division. `4 % 2` is 0, `7 % 2` is 1.",
+      "Return the result of the comparison: `return n % 2 === 0;`"
+    ],
+    "tests": [
+      { "description": "isEven(4) should return true", "fn_name": "isEven", "args": [4], "expected": true },
+      { "description": "isEven(7) should return false", "fn_name": "isEven", "args": [7], "expected": false },
+      { "description": "isEven(0) should return true", "fn_name": "isEven", "args": [0], "expected": true },
+      { "description": "isEven(-2) should return true", "fn_name": "isEven", "args": [-2], "expected": true }
+    ],
+    "discussion_questions": [
+      { "question": "You used the modulo operator `%` to solve this. What does `%` actually do, and can you think of another everyday programming problem where modulo would be useful?" }
+    ],
+    "tags": ["numbers", "modulo", "booleans"]
+  },
+  {
+    "title": "Clamp",
+    "body": "Write a function called `clamp` that takes three arguments: a number `n`, a `min`, and a `max`. It should return:\n- `min` if `n` is less than `min`\n- `max` if `n` is greater than `max`\n- `n` unchanged if it is already within the range\n\nExamples:\n- clamp(5, 1, 10) → 5\n- clamp(15, 1, 10) → 10\n- clamp(-5, 0, 100) → 0\n- clamp(50, 0, 100) → 50",
+    "difficulty": 2,
+    "stage": 1,
+    "starter_code": "function clamp(n, min, max) {\n  // your code here\n}\n\nconsole.log(clamp(5, 1, 10));  // 5\nconsole.log(clamp(15, 1, 10)); // 10",
+    "hints": [
+      "You have three possible outcomes — you need to check two conditions and have a fallback. Think: if/else if/else.",
+      "Check if n is below the min first, then if it is above the max. If neither is true, n is already in range.",
+      "if (n < min) return min; else if (n > max) return max; else return n;"
+    ],
+    "tests": [
+      { "description": "clamp(5, 1, 10) should return 5", "fn_name": "clamp", "args": [5, 1, 10], "expected": 5 },
+      { "description": "clamp(15, 1, 10) should return 10", "fn_name": "clamp", "args": [15, 1, 10], "expected": 10 },
+      { "description": "clamp(-5, 0, 100) should return 0", "fn_name": "clamp", "args": [-5, 0, 100], "expected": 0 },
+      { "description": "clamp(50, 0, 100) should return 50", "fn_name": "clamp", "args": [50, 0, 100], "expected": 50 }
+    ],
+    "discussion_questions": [
+      { "question": "Clamping a value is a very common pattern in real applications — volume controls, slider inputs, game health bars. Can you explain in your own words what \"clamping\" does and why it is useful?" }
+    ],
+    "tags": ["numbers", "conditionals"]
+  },
+  {
+    "title": "Calculate Tip",
+    "body": "Write a function called `calculateTip` that takes a bill amount and a tip percentage, and returns the tip amount rounded to the nearest whole number.\n\nThe formula is: `Math.round(billAmount * tipPercent / 100)`\n\nExamples:\n- calculateTip(100, 15) → 15\n- calculateTip(50, 20) → 10\n- calculateTip(33, 15) → 5\n- calculateTip(79, 18) → 14",
+    "difficulty": 2,
+    "stage": 1,
+    "starter_code": "function calculateTip(billAmount, tipPercent) {\n  // your code here\n}\n\nconsole.log(calculateTip(100, 15)); // 15\nconsole.log(calculateTip(33, 15)); // 5",
+    "hints": [
+      "Start with the maths: to find a percentage of a number, multiply by the percentage and divide by 100.",
+      "Use `Math.round()` to round the result to the nearest whole number.",
+      "Combine both steps: `return Math.round(billAmount * tipPercent / 100);`"
+    ],
+    "tests": [
+      { "description": "calculateTip(100, 15) should return 15", "fn_name": "calculateTip", "args": [100, 15], "expected": 15 },
+      { "description": "calculateTip(50, 20) should return 10", "fn_name": "calculateTip", "args": [50, 20], "expected": 10 },
+      { "description": "calculateTip(33, 15) should return 5", "fn_name": "calculateTip", "args": [33, 15], "expected": 5 },
+      { "description": "calculateTip(79, 18) should return 14", "fn_name": "calculateTip", "args": [79, 18], "expected": 14 }
+    ],
+    "discussion_questions": [
+      { "question": "What is the difference between `Math.round()`, `Math.floor()`, and `Math.ceil()`? If you used `Math.floor()` instead here, how would the result change for calculateTip(33, 15)?" }
+    ],
+    "tags": ["numbers", "arithmetic", "math"]
+  },
+  {
+    "title": "Get Grade",
+    "body": "Write a function called `getGrade` that takes a numeric score (0-100) and returns the corresponding letter grade.\n\nGrading scale:\n- 90 to 100: \"A\"\n- 80 to 89: \"B\"\n- 70 to 79: \"C\"\n- 60 to 69: \"D\"\n- Below 60: \"F\"\n\nExamples:\n- getGrade(95) → \"A\"\n- getGrade(85) → \"B\"\n- getGrade(72) → \"C\"\n- getGrade(65) → \"D\"\n- getGrade(50) → \"F\"",
+    "difficulty": 2,
+    "stage": 1,
+    "starter_code": "function getGrade(score) {\n  // your code here\n}\n\nconsole.log(getGrade(95)); // \"A\"\nconsole.log(getGrade(72)); // \"C\"",
+    "hints": [
+      "You have five possible outputs. Use a chain of if/else if statements, one for each grade band.",
+      "Check from the highest grade down. Start with `if (score >= 90) return \"A\";` and work downward.",
+      "You only need to check the lower boundary of each band since you're going in order. End with `else return \"F\";`"
+    ],
+    "tests": [
+      { "description": "getGrade(95) should return \"A\"", "fn_name": "getGrade", "args": [95], "expected": "A" },
+      { "description": "getGrade(85) should return \"B\"", "fn_name": "getGrade", "args": [85], "expected": "B" },
+      { "description": "getGrade(72) should return \"C\"", "fn_name": "getGrade", "args": [72], "expected": "C" },
+      { "description": "getGrade(65) should return \"D\"", "fn_name": "getGrade", "args": [65], "expected": "D" },
+      { "description": "getGrade(50) should return \"F\"", "fn_name": "getGrade", "args": [50], "expected": "F" }
+    ],
+    "discussion_questions": [
+      { "question": "You wrote a chain of if/else if conditions. Why is the order you check the conditions important here? What would go wrong if you checked the lowest grade first?" }
+    ],
+    "tags": ["conditionals", "numbers"]
+  },
+  {
+    "title": "Is Teenager",
+    "body": "Write a function called `isTeen` that takes an age and returns `true` if the person is a teenager (between 13 and 19, inclusive), and `false` otherwise.\n\nExamples:\n- isTeen(15) → true\n- isTeen(13) → true\n- isTeen(19) → true\n- isTeen(12) → false\n- isTeen(20) → false",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function isTeen(age) {\n  // your code here\n}\n\nconsole.log(isTeen(15)); // true\nconsole.log(isTeen(25)); // false",
+    "hints": [
+      "You need to check that the age satisfies two conditions at the same time — it must be within a range.",
+      "Use the `&&` operator to combine two comparisons: age >= 13 AND age <= 19.",
+      "Return the result of the combined condition: `return age >= 13 && age <= 19;`"
+    ],
+    "tests": [
+      { "description": "isTeen(15) should return true", "fn_name": "isTeen", "args": [15], "expected": true },
+      { "description": "isTeen(13) should return true", "fn_name": "isTeen", "args": [13], "expected": true },
+      { "description": "isTeen(19) should return true", "fn_name": "isTeen", "args": [19], "expected": true },
+      { "description": "isTeen(12) should return false", "fn_name": "isTeen", "args": [12], "expected": false },
+      { "description": "isTeen(20) should return false", "fn_name": "isTeen", "args": [20], "expected": false }
+    ],
+    "discussion_questions": [
+      { "question": "You used `&&` to check two conditions. What does `&&` mean, and how is it different from `||`? Can you give an example of when you would use `||` instead?" }
+    ],
+    "tags": ["conditionals", "booleans"]
+  },
+  {
+    "title": "Max of Two",
+    "body": "Write a function called `maxOf` that takes two numbers and returns the larger one. Do not use `Math.max`.\n\nExamples:\n- maxOf(5, 3) → 5\n- maxOf(10, 15) → 15\n- maxOf(-1, -5) → -1\n- maxOf(7, 7) → 7",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function maxOf(a, b) {\n  // return the larger number — do not use Math.max\n}\n\nconsole.log(maxOf(5, 3));   // 5\nconsole.log(maxOf(10, 15)); // 15",
+    "hints": [
+      "Compare the two numbers directly with a conditional. One is either bigger, or they are equal.",
+      "Use an if statement: if a is greater than b, return a. Otherwise return b.",
+      "if (a > b) return a; else return b; — or as a ternary: return a > b ? a : b;"
+    ],
+    "tests": [
+      { "description": "maxOf(5, 3) should return 5", "fn_name": "maxOf", "args": [5, 3], "expected": 5 },
+      { "description": "maxOf(10, 15) should return 15", "fn_name": "maxOf", "args": [10, 15], "expected": 15 },
+      { "description": "maxOf(-1, -5) should return -1", "fn_name": "maxOf", "args": [-1, -5], "expected": -1 },
+      { "description": "maxOf(7, 7) should return 7", "fn_name": "maxOf", "args": [7, 7], "expected": 7 }
+    ],
+    "discussion_questions": [
+      { "question": "You used an if/else or a ternary to solve this. What is a ternary operator? Can you rewrite your solution using the other style (if you used if/else, rewrite as ternary, or vice versa)?" }
+    ],
+    "tags": ["conditionals", "numbers"]
+  },
+  {
+    "title": "Classify Number",
+    "body": "Write a function called `classifyNumber` that takes a number and returns:\n- `\"positive\"` if the number is greater than zero\n- `\"negative\"` if the number is less than zero\n- `\"zero\"` if the number is exactly zero\n\nExamples:\n- classifyNumber(5) → \"positive\"\n- classifyNumber(-3) → \"negative\"\n- classifyNumber(0) → \"zero\"\n- classifyNumber(100) → \"positive\"",
+    "difficulty": 2,
+    "stage": 1,
+    "starter_code": "function classifyNumber(n) {\n  // your code here\n}\n\nconsole.log(classifyNumber(5));  // \"positive\"\nconsole.log(classifyNumber(-3)); // \"negative\"",
+    "hints": [
+      "There are three possible outcomes, so you need a three-way conditional. Think if/else if/else.",
+      "Check if n > 0, then if n < 0, and handle zero in the final else.",
+      "if (n > 0) return \"positive\"; else if (n < 0) return \"negative\"; else return \"zero\";"
+    ],
+    "tests": [
+      { "description": "classifyNumber(5) should return \"positive\"", "fn_name": "classifyNumber", "args": [5], "expected": "positive" },
+      { "description": "classifyNumber(-3) should return \"negative\"", "fn_name": "classifyNumber", "args": [-3], "expected": "negative" },
+      { "description": "classifyNumber(0) should return \"zero\"", "fn_name": "classifyNumber", "args": [0], "expected": "zero" },
+      { "description": "classifyNumber(100) should return \"positive\"", "fn_name": "classifyNumber", "args": [100], "expected": "positive" }
+    ],
+    "discussion_questions": [
+      { "question": "Walk me through your if/else if/else chain. Why do you need three branches instead of two, and what happens if you forget to handle the zero case?" }
+    ],
+    "tags": ["conditionals", "numbers"]
+  },
+  {
+    "title": "Greet User",
+    "body": "Write a function called `greet` that takes a name and returns a personalised greeting.\n\nThe greeting should follow this exact format: `\"Hello, [name]!\"`\n\nExamples:\n- greet(\"Joy\") → \"Hello, Joy!\"\n- greet(\"World\") → \"Hello, World!\"\n- greet(\"Alice\") → \"Hello, Alice!\"",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function greet(name) {\n  // your code here\n}\n\nconsole.log(greet(\"Joy\"));   // \"Hello, Joy!\"\nconsole.log(greet(\"World\")); // \"Hello, World!\"",
+    "hints": [
+      "You need to build a string that includes the name passed in. There are two ways: concatenation or template literals.",
+      "With concatenation: `\"Hello, \" + name + \"!\"`",
+      "With a template literal (backticks): return `Hello, ${name}!`;"
+    ],
+    "tests": [
+      { "description": "greet(\"Joy\") should return \"Hello, Joy!\"", "fn_name": "greet", "args": ["Joy"], "expected": "Hello, Joy!" },
+      { "description": "greet(\"World\") should return \"Hello, World!\"", "fn_name": "greet", "args": ["World"], "expected": "Hello, World!" },
+      { "description": "greet(\"Alice\") should return \"Hello, Alice!\"", "fn_name": "greet", "args": ["Alice"], "expected": "Hello, Alice!" }
+    ],
+    "discussion_questions": [
+      { "question": "Functions take inputs (parameters) and return outputs. In your own words, what is the difference between a parameter and an argument? What is `name` here — a parameter or an argument?" }
+    ],
+    "tags": ["functions", "strings", "template-literals"]
+  },
+  {
+    "title": "Repeat String",
+    "body": "Write a function called `repeatString` that takes a string and a number `n`, and returns the string repeated `n` times.\n\nDo this using a loop — do not use the built-in `.repeat()` method.\n\nExamples:\n- repeatString(\"ha\", 3) → \"hahaha\"\n- repeatString(\"ab\", 2) → \"abab\"\n- repeatString(\"x\", 1) → \"x\"\n- repeatString(\"hi\", 0) → \"\"",
+    "difficulty": 2,
+    "stage": 1,
+    "starter_code": "function repeatString(str, n) {\n  // your code here — use a loop, not .repeat()\n}\n\nconsole.log(repeatString(\"ha\", 3)); // \"hahaha\"\nconsole.log(repeatString(\"ab\", 2)); // \"abab\"",
+    "hints": [
+      "You need to build up the result one repetition at a time. Start with an empty string and keep adding to it.",
+      "Use a for loop that runs `n` times. Each iteration, add `str` onto a result variable.",
+      "let result = \"\"; for (let i = 0; i < n; i++) { result += str; } return result;"
+    ],
+    "tests": [
+      { "description": "repeatString(\"ha\", 3) should return \"hahaha\"", "fn_name": "repeatString", "args": ["ha", 3], "expected": "hahaha" },
+      { "description": "repeatString(\"ab\", 2) should return \"abab\"", "fn_name": "repeatString", "args": ["ab", 2], "expected": "abab" },
+      { "description": "repeatString(\"x\", 1) should return \"x\"", "fn_name": "repeatString", "args": ["x", 1], "expected": "x" },
+      { "description": "repeatString(\"hi\", 0) should return \"\"", "fn_name": "repeatString", "args": ["hi", 0], "expected": "" }
+    ],
+    "discussion_questions": [
+      { "question": "You built up a result by starting with an empty string and adding to it in a loop. This is called accumulation. Can you explain why starting with an empty string works for n=0, and what the loop does step by step for repeatString(\"ha\", 3)?" }
+    ],
+    "tags": ["functions", "loops", "strings"]
+  },
+  {
+    "title": "Calculate Area",
+    "body": "Write a function called `calculateArea` that takes a width and a height, and returns the area of a rectangle.\n\nArea = width × height\n\nExamples:\n- calculateArea(5, 3) → 15\n- calculateArea(10, 2) → 20\n- calculateArea(7, 7) → 49\n- calculateArea(1, 100) → 100",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function calculateArea(width, height) {\n  // your code here\n}\n\nconsole.log(calculateArea(5, 3));  // 15\nconsole.log(calculateArea(10, 2)); // 20",
+    "hints": [
+      "This is a simple maths problem. Multiply the two parameters together and return the result.",
+      "Use the `*` operator for multiplication.",
+      "return width * height;"
+    ],
+    "tests": [
+      { "description": "calculateArea(5, 3) should return 15", "fn_name": "calculateArea", "args": [5, 3], "expected": 15 },
+      { "description": "calculateArea(10, 2) should return 20", "fn_name": "calculateArea", "args": [10, 2], "expected": 20 },
+      { "description": "calculateArea(7, 7) should return 49", "fn_name": "calculateArea", "args": [7, 7], "expected": 49 },
+      { "description": "calculateArea(1, 100) should return 100", "fn_name": "calculateArea", "args": [1, 100], "expected": 100 }
+    ],
+    "discussion_questions": [
+      { "question": "Functions can take multiple parameters. What is the purpose of having two separate parameters (width and height) instead of passing a single object like { width: 5, height: 3 }?" }
+    ],
+    "tags": ["functions", "numbers", "arithmetic"]
+  },
+  {
+    "title": "Sum to N",
+    "body": "Write a function called `sumToN` that takes a positive integer `n` and returns the sum of all integers from 1 up to and including `n`.\n\nExamples:\n- sumToN(5) → 15 (1 + 2 + 3 + 4 + 5)\n- sumToN(3) → 6 (1 + 2 + 3)\n- sumToN(1) → 1\n- sumToN(10) → 55",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function sumToN(n) {\n  // your code here\n}\n\nconsole.log(sumToN(5));  // 15\nconsole.log(sumToN(10)); // 55",
+    "hints": [
+      "You need to add numbers together one at a time, from 1 up to n. A loop is perfect for this.",
+      "Start with a total of 0. Use a for loop from 1 to n, and add each number to the total on each iteration.",
+      "let total = 0; for (let i = 1; i <= n; i++) { total += i; } return total;"
+    ],
+    "tests": [
+      { "description": "sumToN(5) should return 15", "fn_name": "sumToN", "args": [5], "expected": 15 },
+      { "description": "sumToN(3) should return 6", "fn_name": "sumToN", "args": [3], "expected": 6 },
+      { "description": "sumToN(1) should return 1", "fn_name": "sumToN", "args": [1], "expected": 1 },
+      { "description": "sumToN(10) should return 55", "fn_name": "sumToN", "args": [10], "expected": 55 }
+    ],
+    "discussion_questions": [
+      { "question": "Walk me through what happens in your for loop when sumToN(5) is called. What is the value of `i` and `total` at the end of each iteration?" }
+    ],
+    "tags": ["loops", "numbers"]
+  },
+  {
+    "title": "Count Down",
+    "body": "Write a function called `countDown` that takes a positive integer `n` and returns an array of numbers counting down from `n` to 1.\n\nExamples:\n- countDown(5) → [5, 4, 3, 2, 1]\n- countDown(3) → [3, 2, 1]\n- countDown(1) → [1]",
+    "difficulty": 2,
+    "stage": 1,
+    "starter_code": "function countDown(n) {\n  // your code here\n}\n\nconsole.log(countDown(5)); // [5, 4, 3, 2, 1]\nconsole.log(countDown(3)); // [3, 2, 1]",
+    "hints": [
+      "You need to build an array. Start with an empty array and push numbers into it, starting from n and going down.",
+      "Use a for loop where `i` starts at `n` and decreases by 1 each iteration. Use `.push()` to add each number.",
+      "let result = []; for (let i = n; i >= 1; i--) { result.push(i); } return result;"
+    ],
+    "tests": [
+      { "description": "countDown(5) should return [5, 4, 3, 2, 1]", "fn_name": "countDown", "args": [5], "expected": [5, 4, 3, 2, 1] },
+      { "description": "countDown(3) should return [3, 2, 1]", "fn_name": "countDown", "args": [3], "expected": [3, 2, 1] },
+      { "description": "countDown(1) should return [1]", "fn_name": "countDown", "args": [1], "expected": [1] }
+    ],
+    "discussion_questions": [
+      { "question": "In this problem the for loop counts backwards — `i--` instead of `i++`. Explain what `i--` does and how the loop condition `i >= 1` controls when the loop stops." }
+    ],
+    "tags": ["loops", "arrays"]
+  },
+  {
+    "title": "FizzBuzz",
+    "body": "Write a function called `fizzBuzz` that takes a number `n` and returns an array of values from 1 to `n`, with the following rules:\n\n- If a number is divisible by both 3 and 5, include the string `\"FizzBuzz\"`\n- If divisible by 3 only, include `\"Fizz\"`\n- If divisible by 5 only, include `\"Buzz\"`\n- Otherwise, include the number itself\n\nExamples:\n- fizzBuzz(5) → [1, 2, \"Fizz\", 4, \"Buzz\"]\n- fizzBuzz(3) → [1, 2, \"Fizz\"]\n- fizzBuzz(1) → [1]",
+    "difficulty": 3,
+    "stage": 1,
+    "starter_code": "function fizzBuzz(n) {\n  // your code here\n}\n\nconsole.log(fizzBuzz(5));  // [1, 2, \"Fizz\", 4, \"Buzz\"]\nconsole.log(fizzBuzz(15)); // [1,2,\"Fizz\",4,\"Buzz\",\"Fizz\",7,8,\"Fizz\",\"Buzz\",11,\"Fizz\",13,14,\"FizzBuzz\"]",
+    "hints": [
+      "You need a loop to go from 1 to n, and a conditional inside the loop to decide what to push into the array.",
+      "Check the FizzBuzz condition first (divisible by both), then Fizz, then Buzz, then default to the number. Use modulo `%` to check divisibility.",
+      "if (i % 3 === 0 && i % 5 === 0) push \"FizzBuzz\"; else if (i % 3 === 0) push \"Fizz\"; else if (i % 5 === 0) push \"Buzz\"; else push i."
+    ],
+    "tests": [
+      { "description": "fizzBuzz(5) should return [1, 2, \"Fizz\", 4, \"Buzz\"]", "fn_name": "fizzBuzz", "args": [5], "expected": [1, 2, "Fizz", 4, "Buzz"] },
+      { "description": "fizzBuzz(15) should return the full FizzBuzz array", "fn_name": "fizzBuzz", "args": [15], "expected": [1, 2, "Fizz", 4, "Buzz", "Fizz", 7, 8, "Fizz", "Buzz", 11, "Fizz", 13, 14, "FizzBuzz"] },
+      { "description": "fizzBuzz(3) should return [1, 2, \"Fizz\"]", "fn_name": "fizzBuzz", "args": [3], "expected": [1, 2, "Fizz"] },
+      { "description": "fizzBuzz(1) should return [1]", "fn_name": "fizzBuzz", "args": [1], "expected": [1] }
+    ],
+    "discussion_questions": [
+      { "question": "Why is it important to check the FizzBuzz condition (divisible by both 3 and 5) before checking Fizz or Buzz individually? What would go wrong if you checked Fizz first?" }
+    ],
+    "tags": ["loops", "conditionals", "arrays", "modulo"]
+  },
+  {
+    "title": "Find Max in Array",
+    "body": "Write a function called `findMax` that takes an array of numbers and returns the largest number in the array. Do not use `Math.max`.\n\nExamples:\n- findMax([3, 1, 4, 1, 5, 9]) → 9\n- findMax([10, 20, 5]) → 20\n- findMax([-1, -5, -2]) → -1\n- findMax([7]) → 7",
+    "difficulty": 2,
+    "stage": 1,
+    "starter_code": "function findMax(arr) {\n  // your code here — do not use Math.max\n}\n\nconsole.log(findMax([3, 1, 4, 1, 5, 9])); // 9\nconsole.log(findMax([-1, -5, -2]));        // -1",
+    "hints": [
+      "Loop through the array and keep track of the largest number you have seen so far.",
+      "Start by assuming the first element is the max. Then loop through the rest — if you find something bigger, update your max.",
+      "let max = arr[0]; for (let i = 1; i < arr.length; i++) { if (arr[i] > max) max = arr[i]; } return max;"
+    ],
+    "tests": [
+      { "description": "findMax([3, 1, 4, 1, 5, 9]) should return 9", "fn_name": "findMax", "args": [[3, 1, 4, 1, 5, 9]], "expected": 9 },
+      { "description": "findMax([10, 20, 5]) should return 20", "fn_name": "findMax", "args": [[10, 20, 5]], "expected": 20 },
+      { "description": "findMax([-1, -5, -2]) should return -1", "fn_name": "findMax", "args": [[-1, -5, -2]], "expected": -1 },
+      { "description": "findMax([7]) should return 7", "fn_name": "findMax", "args": [[7]], "expected": 7 }
+    ],
+    "discussion_questions": [
+      { "question": "You kept track of the current maximum as you looped. Why did you start `max` at `arr[0]` rather than 0? What would go wrong with all-negative arrays if you started at 0?" }
+    ],
+    "tags": ["arrays", "loops", "numbers"]
+  },
+  {
+    "title": "Sum Array",
+    "body": "Write a function called `sumArray` that takes an array of numbers and returns the total sum of all the numbers in it.\n\nExamples:\n- sumArray([1, 2, 3, 4, 5]) → 15\n- sumArray([10, 20, 30]) → 60\n- sumArray([0, 0, 0]) → 0\n- sumArray([-1, 1]) → 0",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function sumArray(arr) {\n  // your code here\n}\n\nconsole.log(sumArray([1, 2, 3, 4, 5])); // 15\nconsole.log(sumArray([10, 20, 30]));    // 60",
+    "hints": [
+      "Loop through the array and keep a running total — add each number to it as you go.",
+      "Start with `let total = 0`. Use a for loop to go through every index and add `arr[i]` to total.",
+      "let total = 0; for (let i = 0; i < arr.length; i++) { total += arr[i]; } return total;"
+    ],
+    "tests": [
+      { "description": "sumArray([1, 2, 3, 4, 5]) should return 15", "fn_name": "sumArray", "args": [[1, 2, 3, 4, 5]], "expected": 15 },
+      { "description": "sumArray([10, 20, 30]) should return 60", "fn_name": "sumArray", "args": [[10, 20, 30]], "expected": 60 },
+      { "description": "sumArray([0, 0, 0]) should return 0", "fn_name": "sumArray", "args": [[0, 0, 0]], "expected": 0 },
+      { "description": "sumArray([-1, 1]) should return 0", "fn_name": "sumArray", "args": [[-1, 1]], "expected": 0 }
+    ],
+    "discussion_questions": [
+      { "question": "You used a loop to sum an array. JavaScript also has a built-in array method called `.reduce()` that can do this in one line. Do you know what `.reduce()` does? How would you rewrite this using it?" }
+    ],
+    "tags": ["arrays", "loops", "numbers"]
+  },
+  {
+    "title": "Filter Evens",
+    "body": "Write a function called `filterEvens` that takes an array of numbers and returns a new array containing only the even numbers.\n\nExamples:\n- filterEvens([1, 2, 3, 4, 5, 6]) → [2, 4, 6]\n- filterEvens([1, 3, 5]) → []\n- filterEvens([2, 4, 6]) → [2, 4, 6]\n- filterEvens([10, 11, 12]) → [10, 12]",
+    "difficulty": 2,
+    "stage": 1,
+    "starter_code": "function filterEvens(arr) {\n  // your code here\n}\n\nconsole.log(filterEvens([1, 2, 3, 4, 5, 6])); // [2, 4, 6]\nconsole.log(filterEvens([1, 3, 5]));           // []",
+    "hints": [
+      "Loop through the array and collect the numbers that meet a condition. You'll need an empty array to collect them into.",
+      "Use `% 2 === 0` to check if a number is even. If it is, push it into your result array.",
+      "let result = []; for (let i = 0; i < arr.length; i++) { if (arr[i] % 2 === 0) result.push(arr[i]); } return result;"
+    ],
+    "tests": [
+      { "description": "filterEvens([1, 2, 3, 4, 5, 6]) should return [2, 4, 6]", "fn_name": "filterEvens", "args": [[1, 2, 3, 4, 5, 6]], "expected": [2, 4, 6] },
+      { "description": "filterEvens([1, 3, 5]) should return []", "fn_name": "filterEvens", "args": [[1, 3, 5]], "expected": [] },
+      { "description": "filterEvens([2, 4, 6]) should return [2, 4, 6]", "fn_name": "filterEvens", "args": [[2, 4, 6]], "expected": [2, 4, 6] },
+      { "description": "filterEvens([10, 11, 12]) should return [10, 12]", "fn_name": "filterEvens", "args": [[10, 11, 12]], "expected": [10, 12] }
+    ],
+    "discussion_questions": [
+      { "question": "You manually looped and pushed to a new array. JavaScript has a built-in array method called `.filter()` that does this pattern more concisely. How would you rewrite filterEvens using `.filter()`?" }
+    ],
+    "tags": ["arrays", "loops", "numbers", "modulo"]
+  },
+  {
+    "title": "Last Element",
+    "body": "Write a function called `lastElement` that takes an array and returns the last element.\n\nExamples:\n- lastElement([1, 2, 3]) → 3\n- lastElement([\"a\", \"b\"]) → \"b\"\n- lastElement([42]) → 42",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function lastElement(arr) {\n  // your code here\n}\n\nconsole.log(lastElement([1, 2, 3]));  // 3\nconsole.log(lastElement([\"a\", \"b\"])); // \"b\"",
+    "hints": [
+      "Arrays are indexed starting at 0. Think about what index the last element is at, in terms of the array's length.",
+      "The last index is always `arr.length - 1`.",
+      "return arr[arr.length - 1];"
+    ],
+    "tests": [
+      { "description": "lastElement([1, 2, 3]) should return 3", "fn_name": "lastElement", "args": [[1, 2, 3]], "expected": 3 },
+      { "description": "lastElement([\"a\", \"b\"]) should return \"b\"", "fn_name": "lastElement", "args": [["a", "b"]], "expected": "b" },
+      { "description": "lastElement([42]) should return 42", "fn_name": "lastElement", "args": [[42]], "expected": 42 }
+    ],
+    "discussion_questions": [
+      { "question": "You used `arr.length - 1` to get the last index. Why is it `length - 1` and not just `length`? What would happen if you used `arr[arr.length]`?" }
+    ],
+    "tags": ["arrays"]
+  },
+  {
+    "title": "Get Full Name",
+    "body": "Write a function called `getFullName` that takes an object with `firstName` and `lastName` properties, and returns the full name as a single string with a space between them.\n\nExamples:\n- getFullName({ firstName: \"Joy\", lastName: \"Ikwanga\" }) → \"Joy Ikwanga\"\n- getFullName({ firstName: \"John\", lastName: \"Doe\" }) → \"John Doe\"\n- getFullName({ firstName: \"Alice\", lastName: \"Smith\" }) → \"Alice Smith\"",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function getFullName(person) {\n  // your code here\n}\n\nconsole.log(getFullName({ firstName: \"Joy\", lastName: \"Ikwanga\" })); // \"Joy Ikwanga\"\nconsole.log(getFullName({ firstName: \"John\", lastName: \"Doe\" }));   // \"John Doe\"",
+    "hints": [
+      "Access the two properties from the object using dot notation, then combine them into a string.",
+      "Use `person.firstName` and `person.lastName` to get each part.",
+      "return person.firstName + \" \" + person.lastName; — or use a template literal."
+    ],
+    "tests": [
+      { "description": "getFullName({firstName:\"Joy\",lastName:\"Ikwanga\"}) should return \"Joy Ikwanga\"", "fn_name": "getFullName", "args": [{ "firstName": "Joy", "lastName": "Ikwanga" }], "expected": "Joy Ikwanga" },
+      { "description": "getFullName({firstName:\"John\",lastName:\"Doe\"}) should return \"John Doe\"", "fn_name": "getFullName", "args": [{ "firstName": "John", "lastName": "Doe" }], "expected": "John Doe" },
+      { "description": "getFullName({firstName:\"Alice\",lastName:\"Smith\"}) should return \"Alice Smith\"", "fn_name": "getFullName", "args": [{ "firstName": "Alice", "lastName": "Smith" }], "expected": "Alice Smith" }
+    ],
+    "discussion_questions": [
+      { "question": "You accessed object properties using dot notation (`person.firstName`). When would you need to use bracket notation (`person[\"firstName\"]`) instead, and what is the difference?" }
+    ],
+    "tags": ["objects", "strings"]
+  },
+  {
+    "title": "Count Properties",
+    "body": "Write a function called `countProperties` that takes an object and returns the number of properties (keys) it has.\n\nExamples:\n- countProperties({ a: 1, b: 2, c: 3 }) → 3\n- countProperties({}) → 0\n- countProperties({ name: \"Joy\", age: 28, city: \"Nairobi\", role: \"dev\" }) → 4",
+    "difficulty": 2,
+    "stage": 1,
+    "starter_code": "function countProperties(obj) {\n  // your code here\n}\n\nconsole.log(countProperties({ a: 1, b: 2, c: 3 })); // 3\nconsole.log(countProperties({}));                    // 0",
+    "hints": [
+      "You need to get all the keys of an object somehow. JavaScript has a built-in way to do this.",
+      "Use `Object.keys(obj)` — it returns an array of all the property names in the object.",
+      "Once you have the array of keys, return its `.length`."
+    ],
+    "tests": [
+      { "description": "countProperties({a:1,b:2,c:3}) should return 3", "fn_name": "countProperties", "args": [{ "a": 1, "b": 2, "c": 3 }], "expected": 3 },
+      { "description": "countProperties({}) should return 0", "fn_name": "countProperties", "args": [{}], "expected": 0 },
+      { "description": "countProperties({name:\"Joy\",age:28,city:\"Nairobi\",role:\"dev\"}) should return 4", "fn_name": "countProperties", "args": [{ "name": "Joy", "age": 28, "city": "Nairobi", "role": "dev" }], "expected": 4 }
+    ],
+    "discussion_questions": [
+      { "question": "What does `Object.keys()` return, and what other Object methods exist — like `Object.values()` and `Object.entries()`? What do each of those return?" }
+    ],
+    "tags": ["objects"]
+  },
+  {
+    "title": "Has Property",
+    "body": "Write a function called `hasProperty` that takes an object and a key (string), and returns `true` if the object has that property, and `false` if it does not.\n\nExamples:\n- hasProperty({ name: \"Joy\" }, \"name\") → true\n- hasProperty({ name: \"Joy\" }, \"age\") → false\n- hasProperty({ x: 0, y: 0 }, \"x\") → true\n- hasProperty({}, \"anything\") → false",
+    "difficulty": 1,
+    "stage": 1,
+    "starter_code": "function hasProperty(obj, key) {\n  // your code here\n}\n\nconsole.log(hasProperty({ name: \"Joy\" }, \"name\")); // true\nconsole.log(hasProperty({ name: \"Joy\" }, \"age\"));  // false",
+    "hints": [
+      "Think about how you can check if a key exists in an object. There are a couple of ways in JavaScript.",
+      "Use the `in` operator: `key in obj` returns true if the key exists.",
+      "return key in obj; — or use `obj.hasOwnProperty(key)`."
+    ],
+    "tests": [
+      { "description": "hasProperty({name:\"Joy\"}, \"name\") should return true", "fn_name": "hasProperty", "args": [{ "name": "Joy" }, "name"], "expected": true },
+      { "description": "hasProperty({name:\"Joy\"}, \"age\") should return false", "fn_name": "hasProperty", "args": [{ "name": "Joy" }, "age"], "expected": false },
+      { "description": "hasProperty({x:0,y:0}, \"x\") should return true", "fn_name": "hasProperty", "args": [{ "x": 0, "y": 0 }, "x"], "expected": true },
+      { "description": "hasProperty({}, \"anything\") should return false", "fn_name": "hasProperty", "args": [{}, "anything"], "expected": false }
+    ],
+    "discussion_questions": [
+      { "question": "The test hasProperty({x: 0}, \"x\") returns true even though the value is 0, which is falsy. Why can't you just check `if (obj[key])` to test if a property exists, and what would go wrong with that approach?" }
+    ],
+    "tags": ["objects", "booleans"]
+  },
+  {
+    "title": "Merge Objects",
+    "body": "Write a function called `mergeObjects` that takes two objects and returns a new object containing all properties from both. If both objects share the same key, the value from the second object should win.\n\nExamples:\n- mergeObjects({ a: 1 }, { b: 2 }) → { a: 1, b: 2 }\n- mergeObjects({ a: 1 }, { a: 99, b: 2 }) → { a: 99, b: 2 }\n- mergeObjects({ x: 10, y: 20 }, { z: 30 }) → { x: 10, y: 20, z: 30 }",
+    "difficulty": 2,
+    "stage": 1,
+    "starter_code": "function mergeObjects(obj1, obj2) {\n  // your code here\n}\n\nconsole.log(mergeObjects({ a: 1 }, { b: 2 }));        // { a: 1, b: 2 }\nconsole.log(mergeObjects({ a: 1 }, { a: 99, b: 2 })); // { a: 99, b: 2 }",
+    "hints": [
+      "You need to combine two objects into one. Think about how to copy properties from one object to another.",
+      "You can use the spread operator `...` to spread both objects into a new one, or use `Object.assign()`.",
+      "return { ...obj1, ...obj2 }; — spreading obj2 after obj1 means obj2's values overwrite any shared keys."
+    ],
+    "tests": [
+      { "description": "mergeObjects({a:1}, {b:2}) should return {a:1, b:2}", "fn_name": "mergeObjects", "args": [{ "a": 1 }, { "b": 2 }], "expected": { "a": 1, "b": 2 } },
+      { "description": "mergeObjects({a:1}, {a:99,b:2}) should return {a:99, b:2}", "fn_name": "mergeObjects", "args": [{ "a": 1 }, { "a": 99, "b": 2 }], "expected": { "a": 99, "b": 2 } },
+      { "description": "mergeObjects({x:10,y:20}, {z:30}) should return {x:10,y:20,z:30}", "fn_name": "mergeObjects", "args": [{ "x": 10, "y": 20 }, { "z": 30 }], "expected": { "x": 10, "y": 20, "z": 30 } }
+    ],
+    "discussion_questions": [
+      { "question": "You used the spread operator `{ ...obj1, ...obj2 }`. Why does placing obj2 second mean its values take priority when there are duplicate keys? What would happen if you reversed the order?" }
+    ],
+    "tags": ["objects"]
+  }
+]
