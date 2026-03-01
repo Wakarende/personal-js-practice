@@ -14,6 +14,8 @@ type SessionFull = {
   hints_used: number
   all_tests_passed: boolean
   discussion_attempted: boolean
+  discussion_score: number | null
+  discussion_feedback: string | null
   date: string
 }
 
@@ -68,7 +70,7 @@ async function buildReport(): Promise<string> {
     supabase
       .from('sessions')
       .select(
-        'id, problem_id, ended_at, seconds_elapsed, hints_used, all_tests_passed, discussion_attempted, date'
+        'id, problem_id, ended_at, seconds_elapsed, hints_used, all_tests_passed, discussion_attempted, discussion_score, discussion_feedback, date'
       )
       .order('ended_at', { ascending: false }),
     supabase.from('problems').select('id, title, difficulty, tags'),
@@ -158,10 +160,41 @@ async function buildReport(): Promise<string> {
           ].join('\n')
         })
 
-  // ── Discussion mode ──────────────────────────────────────────────────────────
+  // ── Discussion insights ───────────────────────────────────────────────────────
 
   const discussionAttempted = sessions.filter((s) => s.discussion_attempted).length
   const discussionSkipped = total - discussionAttempted
+
+  const scoredSessions = sessions.filter(
+    (s) => s.discussion_attempted && s.discussion_score !== null
+  )
+  const avgDiscussionScore =
+    scoredSessions.length > 0
+      ? Math.round(
+          scoredSessions.reduce((sum, s) => sum + (s.discussion_score ?? 0), 0) /
+            scoredSessions.length
+        )
+      : null
+
+  const recentFeedback = scoredSessions.slice(0, 5)
+
+  const discussionInsightLines: string[] = [
+    `Discussions completed: ${discussionAttempted}`,
+    `Discussions skipped: ${discussionSkipped}`,
+    `Average discussion score: ${avgDiscussionScore !== null ? `${avgDiscussionScore}%` : 'N/A'}`,
+    '',
+    'Recent discussion feedback:',
+    ...(recentFeedback.length === 0
+      ? ['  No discussion feedback yet.']
+      : recentFeedback.flatMap((s) => {
+          const title = problemMap.get(s.problem_id)?.title ?? 'Unknown'
+          return [
+            `  - ${title}`,
+            `    Score: ${s.discussion_score}/100`,
+            `    ${s.discussion_feedback ?? '(no feedback)'}`,
+          ]
+        })),
+  ]
 
   // ── Generated timestamp ──────────────────────────────────────────────────────
 
@@ -201,12 +234,11 @@ async function buildReport(): Promise<string> {
     'Tags where hints were used most:',
     ...weakAreasLines,
     '',
+    '--- DISCUSSION INSIGHTS ---',
+    ...discussionInsightLines,
+    '',
     '--- LAST 10 SESSIONS ---',
     ...last10Lines,
-    '',
-    '--- DISCUSSION MODE ---',
-    `Sessions where discussion was attempted: ${discussionAttempted}`,
-    `Sessions where discussion was skipped: ${discussionSkipped}`,
     '',
     '=== END REPORT ===',
   ].join('\n')

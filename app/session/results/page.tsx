@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -21,6 +22,10 @@ type SessionResult = {
   problemDifficulty: number
   problemId: string
   problemTitle: string
+  sessionId: string
+  problemBody: string
+  discussionQuestion: string
+  codeSubmitted: string
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -47,6 +52,7 @@ function getNote(allPassed: boolean, hintsUsed: number): string {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function ResultsPage() {
+  const router = useRouter()
   const [data, setData] = useState<SessionResult | null>(null)
 
   useEffect(() => {
@@ -100,6 +106,24 @@ export default function ResultsPage() {
         </Link>
       </main>
     )
+  }
+
+  function handleDiscuss() {
+    if (!data) return
+    sessionStorage.setItem(
+      'discussionData',
+      JSON.stringify({
+        sessionId: data.sessionId,
+        problemId: data.problemId,
+        problemTitle: data.problemTitle,
+        problemBody: data.problemBody,
+        codeSubmitted: data.codeSubmitted,
+        testResults: data.results,
+        hintsUsed: data.hintsUsed,
+        openingQuestion: data.discussionQuestion,
+      })
+    )
+    router.push('/session/discussion')
   }
 
   const metrics = [
@@ -258,6 +282,29 @@ export default function ResultsPage() {
         </p>
 
         {/* ── Action buttons ── */}
+        {data.discussionQuestion && (
+          <button
+            onClick={handleDiscuss}
+            style={{
+              width: '100%',
+              display: 'block',
+              textAlign: 'center',
+              backgroundColor: '#7eb8ff',
+              color: '#0a0a0a',
+              border: 'none',
+              borderRadius: '8px',
+              padding: '17px 24px',
+              fontSize: '13px',
+              fontWeight: 700,
+              fontFamily: 'var(--font-space-mono), monospace',
+              letterSpacing: '0.06em',
+              marginBottom: '10px',
+              cursor: 'pointer',
+            }}
+          >
+            Discuss This Problem
+          </button>
+        )}
         <Link
           href="/"
           style={{

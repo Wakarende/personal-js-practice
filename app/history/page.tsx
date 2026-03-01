@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 
 const Editor = dynamic(() => import('@monaco-editor/react'), { ssr: false })
@@ -33,6 +34,8 @@ type ProblemMeta = {
   id: string
   title: string
   difficulty: number
+  body: string
+  discussion_questions: { question: string }[]
 }
 
 type ProblemGroup = {
@@ -83,6 +86,7 @@ const DIFF_COLOR: Record<number, string> = { 1: '#47ffb2', 2: '#e8ff47', 3: '#ff
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function HistoryPage() {
+  const router = useRouter()
   const [sessions, setSessions] = useState<SessionRow[]>([])
   const [problemMap, setProblemMap] = useState<Map<string, ProblemMeta>>(new Map())
   const [loading, setLoading] = useState(true)
@@ -96,7 +100,7 @@ export default function HistoryPage() {
     async function load() {
       const [{ data: sessionData }, { data: problemData }] = await Promise.all([
         supabase.from('sessions').select('*').order('ended_at', { ascending: false }),
-        supabase.from('problems').select('id, title, difficulty'),
+        supabase.from('problems').select('id, title, difficulty, body, discussion_questions'),
       ])
 
       const map = new Map<string, ProblemMeta>()
@@ -122,7 +126,7 @@ export default function HistoryPage() {
       byProblem.set(s.problem_id, [...existing, s])
     }
     return Array.from(byProblem.entries()).map(([problemId, attempts]) => ({
-      problem: problemMap.get(problemId) ?? { id: problemId, title: 'Unknown Problem', difficulty: 1 },
+      problem: problemMap.get(problemId) ?? { id: problemId, title: 'Unknown Problem', difficulty: 1, body: '', discussion_questions: [] },
       attempts,
     }))
   })()
@@ -163,6 +167,23 @@ export default function HistoryPage() {
     await navigator.clipboard.writeText(code)
     setCopied(sessionId)
     setTimeout(() => setCopied((c) => (c === sessionId ? null : c)), 2000)
+  }
+
+  function handleDiscuss(attempt: SessionRow, problem: ProblemMeta) {
+    sessionStorage.setItem(
+      'discussionData',
+      JSON.stringify({
+        sessionId: attempt.id,
+        problemId: problem.id,
+        problemTitle: problem.title,
+        problemBody: problem.body,
+        codeSubmitted: attempt.code_submitted ?? '',
+        testResults: attempt.test_results ?? [],
+        hintsUsed: attempt.hints_used ?? 0,
+        openingQuestion: problem.discussion_questions[0]?.question ?? '',
+      })
+    )
+    router.push('/session/discussion')
   }
 
   // ── Loading ─────────────────────────────────────────────────────────────────
@@ -617,6 +638,24 @@ export default function HistoryPage() {
 
                             <div style={{ flex: 1 }} />
 
+                            {problem.discussion_questions.length > 0 && attempt.code_submitted && (
+                              <button
+                                onClick={() => handleDiscuss(attempt, problem)}
+                                style={{
+                                  padding: '5px 10px',
+                                  backgroundColor: 'transparent',
+                                  border: '1px solid #2a3a4a',
+                                  borderRadius: '4px',
+                                  color: '#7eb8ff',
+                                  fontSize: '10px',
+                                  letterSpacing: '0.06em',
+                                  cursor: 'pointer',
+                                  fontFamily: 'var(--font-space-mono), monospace',
+                                }}
+                              >
+                                Discuss
+                              </button>
+                            )}
                             <Link
                               href={`/session?problemId=${problem.id}`}
                               style={{

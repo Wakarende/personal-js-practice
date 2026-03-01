@@ -40,7 +40,6 @@ type OutputLine =
   | { kind: 'log'; text: string }
   | { kind: 'warn'; text: string }
   | { kind: 'error'; text: string }
-  | { kind: 'test-results'; results: TestResult[] }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -135,6 +134,7 @@ function SessionContent() {
   const [seconds, setSeconds] = useState(0)
   const [hintsRevealed, setHintsRevealed] = useState(-1) // -1 = none
   const [outputLines, setOutputLines] = useState<OutputLine[]>([])
+  const [lastTestResults, setLastTestResults] = useState<TestResult[] | null>(null)
   const [firstHintAt, setFirstHintAt] = useState<number | null>(null)
   const [pendingHints, setPendingHints] = useState<
     { problem_id: string; hint_index: number; requested_at_seconds: number }[]
@@ -142,6 +142,7 @@ function SessionContent() {
   const [sessionSaved, setSessionSaved] = useState(false)
   const [hasRun, setHasRun] = useState(false)
   const startedAt = useRef<Date>(new Date())
+  const initialCodeRef = useRef<string>('')
 
   // ── Fetch problem ────────────────────────────────────────────────────────
 
@@ -157,6 +158,18 @@ function SessionContent() {
           .eq('id', problemIdParam)
           .single()
         p = (data ?? null) as Problem | null
+
+        // Pre-load previous session's code if available
+        if (p) {
+          const { data: prevSession } = await supabase
+            .from('sessions')
+            .select('code_submitted')
+            .eq('problem_id', problemIdParam)
+            .order('ended_at', { ascending: false })
+            .limit(1)
+            .single()
+          initialCodeRef.current = prevSession?.code_submitted ?? p.starter_code
+        }
       } else {
         // Normal mode: first unsolved problem
         const { data: done } = await supabase
@@ -179,11 +192,15 @@ function SessionContent() {
 
         const { data } = await q
         p = (data?.[0] ?? null) as Problem | null
+
+        if (p) {
+          initialCodeRef.current = p.starter_code
+        }
       }
 
       if (p) {
         setProblem(p)
-        setCode(p.starter_code)
+        setCode(initialCodeRef.current)
         startedAt.current = new Date()
       }
       setLoading(false)
@@ -202,12 +219,13 @@ function SessionContent() {
   // ── Handlers ──────────────────────────────────────────────────────────────
 
   function handleRun() {
+    if (!problem) return
     setHasRun(true)
     const { logs, error } = execCode(code)
     const lines: OutputLine[] = logs.map((text) => ({ kind: 'log' as const, text }))
     if (error) lines.push({ kind: 'error', text: error })
-    if (lines.length === 0) lines.push({ kind: 'log', text: '(no output)' })
     setOutputLines(lines)
+    setLastTestResults(execTests(code, problem.tests))
   }
 
   async function handleSubmit() {
@@ -218,7 +236,7 @@ function SessionContent() {
     if (!problem || sessionSaved) return
     setSessionSaved(true)
 
-    const results = execTests(code, problem.tests)
+    const results = lastTestResults ?? execTests(code, problem.tests)
     const allPassed = results.every((r) => r.passed)
     const now = new Date()
 
@@ -266,6 +284,10 @@ function SessionContent() {
         problemDifficulty: problem.difficulty,
         problemId: problem.id,
         problemTitle: problem.title,
+        sessionId: session.id,
+        problemBody: problem.body,
+        discussionQuestion: problem.discussion_questions[0]?.question ?? '',
+        codeSubmitted: code,
       })
     )
     router.push('/session/results')
@@ -540,7 +562,7 @@ function SessionContent() {
           <Editor
             height="100%"
             defaultLanguage="javascript"
-            defaultValue={problem.starter_code}
+            defaultValue={initialCodeRef.current}
             onChange={(val) => setCode(val ?? '')}
             theme="vs-dark"
             options={{
@@ -560,7 +582,7 @@ function SessionContent() {
         {/* Output panel */}
         <div
           style={{
-            height: '200px',
+            height: '260px',
             flexShrink: 0,
             borderTop: '1px solid #1c1c1c',
             backgroundColor: '#111',
@@ -568,77 +590,135 @@ function SessionContent() {
             padding: '12px 16px',
           }}
         >
-          {outputLines.length === 0 ? (
+          {!hasRun ? (
             <p style={{ fontSize: '11px', color: '#2a2a2a', letterSpacing: '0.04em' }}>
               Run your code to see output here.
             </p>
           ) : (
-            outputLines.map((line, i) => {
-              if (line.kind === 'log') {
-                return (
-                  <p
-                    key={i}
-                    style={{ fontSize: '12px', color: '#888', marginBottom: '2px', fontFamily: 'monospace' }}
-                  >
-                    {line.text}
-                  </p>
-                )
-              }
-              if (line.kind === 'warn') {
-                return (
-                  <p
-                    key={i}
-                    style={{ fontSize: '12px', color: '#e8ff47', marginBottom: '2px', fontFamily: 'monospace' }}
-                  >
-                    {line.text}
-                  </p>
-                )
-              }
-              if (line.kind === 'error') {
-                return (
-                  <p
-                    key={i}
-                    style={{ fontSize: '12px', color: '#ff6b6b', marginBottom: '2px', fontFamily: 'monospace' }}
-                  >
-                    Error: {line.text}
-                  </p>
-                )
-              }
-              if (line.kind === 'test-results') {
-                return (
-                  <div key={i}>
-                    {line.results.map((r, j) => (
-                      <div
-                        key={j}
-                        style={{
-                          marginBottom: '6px',
-                          padding: '8px 10px',
-                          backgroundColor: r.passed ? '#0a1a0f' : '#1a0a0a',
-                          border: `1px solid ${r.passed ? '#1a3020' : '#301a1a'}`,
-                          borderRadius: '4px',
-                        }}
-                      >
+            <>
+              {/* CONSOLE section */}
+              <p
+                style={{
+                  fontSize: '9px',
+                  color: '#333',
+                  letterSpacing: '0.14em',
+                  textTransform: 'uppercase',
+                  marginBottom: '8px',
+                }}
+              >
+                Console
+              </p>
+              {outputLines.length === 0 ? (
+                <p
+                  style={{
+                    fontSize: '11px',
+                    color: '#2a2a2a',
+                    fontFamily: 'monospace',
+                    marginBottom: '16px',
+                  }}
+                >
+                  (no output)
+                </p>
+              ) : (
+                <div style={{ marginBottom: '16px' }}>
+                  {outputLines.map((line, i) => {
+                    if (line.kind === 'log') {
+                      return (
                         <p
+                          key={i}
                           style={{
-                            fontSize: '11px',
-                            color: r.passed ? '#47ffb2' : '#ff6b6b',
-                            marginBottom: r.passed ? 0 : '3px',
+                            fontSize: '12px',
+                            color: '#888',
+                            marginBottom: '2px',
+                            fontFamily: 'monospace',
                           }}
                         >
-                          {r.passed ? '✓' : '✗'} {r.description}
+                          {line.text}
                         </p>
-                        {!r.passed && (
-                          <p style={{ fontSize: '11px', color: '#555', fontFamily: 'monospace' }}>
-                            expected {JSON.stringify(r.expected)} · got {JSON.stringify(r.got)}
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )
-              }
-              return null
-            })
+                      )
+                    }
+                    if (line.kind === 'warn') {
+                      return (
+                        <p
+                          key={i}
+                          style={{
+                            fontSize: '12px',
+                            color: '#e8ff47',
+                            marginBottom: '2px',
+                            fontFamily: 'monospace',
+                          }}
+                        >
+                          {line.text}
+                        </p>
+                      )
+                    }
+                    if (line.kind === 'error') {
+                      return (
+                        <p
+                          key={i}
+                          style={{
+                            fontSize: '12px',
+                            color: '#ff6b6b',
+                            marginBottom: '2px',
+                            fontFamily: 'monospace',
+                          }}
+                        >
+                          Error: {line.text}
+                        </p>
+                      )
+                    }
+                    return null
+                  })}
+                </div>
+              )}
+
+              {/* TESTS section */}
+              <p
+                style={{
+                  fontSize: '9px',
+                  color: '#333',
+                  letterSpacing: '0.14em',
+                  textTransform: 'uppercase',
+                  marginBottom: '8px',
+                }}
+              >
+                Tests
+              </p>
+              {lastTestResults === null ? (
+                <p style={{ fontSize: '11px', color: '#2a2a2a', fontFamily: 'monospace' }}>
+                  (no tests run)
+                </p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  {lastTestResults.map((r, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        padding: '8px 10px',
+                        backgroundColor: r.passed ? '#0a1a0f' : '#1a0a0a',
+                        border: `1px solid ${r.passed ? '#1a3020' : '#301a1a'}`,
+                        borderRadius: '4px',
+                      }}
+                    >
+                      <p
+                        style={{
+                          fontSize: '11px',
+                          color: r.passed ? '#47ffb2' : '#ff6b6b',
+                          marginBottom: r.passed ? 0 : '3px',
+                        }}
+                      >
+                        {r.passed ? '✓' : '✗'} {r.description}
+                      </p>
+                      {!r.passed && (
+                        <p style={{ fontSize: '11px', color: '#555', fontFamily: 'monospace' }}>
+                          expected {JSON.stringify(r.expected)} · got {JSON.stringify(r.got)}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
