@@ -75,7 +75,7 @@ Your goals:
 When asked to end the discussion, respond with a JSON object only, no other text:
 {
   "score": 0-100,
-  "feedback": "A 2-3 sentence paragraph describing what Joy understands well, where the gaps are, and what she should focus on next. Be honest and specific."
+  "feedback": "Write 2-3 sentences of specific feedback. Reference exactly what Joy said that was right or wrong. Name the specific concept she struggled with. Do not write generic feedback like 'solid understanding' — be precise about what she does and does not know."
 }`
 }
 

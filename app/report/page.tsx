@@ -6,7 +6,14 @@ import { supabase } from '@/lib/supabase'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type SessionFull = {
+type TestResult = {
+  description: string
+  passed: boolean
+  expected: unknown
+  got: unknown
+}
+
+type Session = {
   id: string
   problem_id: string
   ended_at: string | null
@@ -16,18 +23,24 @@ type SessionFull = {
   discussion_attempted: boolean
   discussion_score: number | null
   discussion_feedback: string | null
+  test_results: TestResult[]
+  code_submitted: string | null
   date: string
 }
 
-type ProblemMeta = {
+type Problem = {
   id: string
   title: string
   difficulty: number
-  tags: string[]
 }
 
-type HintLogRow = {
-  problem_id: string
+type ProblemFlag = {
+  problem: Problem
+  status: 'never_passed' | 'understanding_gap' | 'many_attempts'
+  attempts: number
+  lastAttempted: string
+  bestScore: number | null
+  bestFeedback: string | null
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -62,109 +75,209 @@ const DIFF_LABEL: Record<number, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' }
 // ─── Report builder ───────────────────────────────────────────────────────────
 
 async function buildReport(): Promise<string> {
-  const [
-    { data: sessionData },
-    { data: problemData },
-    { data: hintData },
-  ] = await Promise.all([
+  const [{ data: sessionData }, { data: problemData }] = await Promise.all([
     supabase
       .from('sessions')
       .select(
-        'id, problem_id, ended_at, seconds_elapsed, hints_used, all_tests_passed, discussion_attempted, discussion_score, discussion_feedback, date'
+        'id, problem_id, ended_at, seconds_elapsed, hints_used, all_tests_passed, discussion_attempted, discussion_score, discussion_feedback, test_results, code_submitted, date'
       )
       .order('ended_at', { ascending: false }),
-    supabase.from('problems').select('id, title, difficulty, tags'),
-    supabase.from('hints_log').select('problem_id'),
+    supabase.from('problems').select('id, title, difficulty'),
   ])
 
-  const sessions: SessionFull[] = (sessionData ?? []) as SessionFull[]
-  const problems: ProblemMeta[] = (problemData ?? []) as ProblemMeta[]
-  const hints: HintLogRow[] = (hintData ?? []) as HintLogRow[]
+  const sessions: Session[] = (sessionData ?? []) as Session[]
+  const problems: Problem[] = (problemData ?? []) as Problem[]
+  const problemMap = new Map<string, Problem>(problems.map((p) => [p.id, p]))
 
-  const problemMap = new Map<string, ProblemMeta>(problems.map((p) => [p.id, p]))
-
-  // ── Overview ────────────────────────────────────────────────────────────────
+  // Group sessions by problem (already ordered desc by ended_at)
+  const sessionsByProblem = new Map<string, Session[]>()
+  for (const s of sessions) {
+    if (!sessionsByProblem.has(s.problem_id)) sessionsByProblem.set(s.problem_id, [])
+    sessionsByProblem.get(s.problem_id)!.push(s)
+  }
 
   const total = sessions.length
-  const passedCount = sessions.filter((s) => s.all_tests_passed).length
-  const passRate = total > 0 ? Math.round((passedCount / total) * 100) : 0
-  const avgHints =
-    total > 0
-      ? (sessions.reduce((sum, s) => sum + (s.hints_used ?? 0), 0) / total).toFixed(1)
-      : '0'
+
+  // ── SECTION 2: SUMMARY ───────────────────────────────────────────────────────
 
   const sessionDates = new Set<string>(sessions.map((s) => s.date).filter(Boolean))
   const daysPracticed = sessionDates.size
   const streak = calculateStreak(sessionDates)
 
-  // ── Progression ─────────────────────────────────────────────────────────────
-
   const passedProblemIds = new Set<string>(
     sessions.filter((s) => s.all_tests_passed).map((s) => s.problem_id)
   )
-  const attemptedProblemIds = new Set<string>(sessions.map((s) => s.problem_id))
+  const completedCount = passedProblemIds.size
+  const passRate =
+    total > 0 ? Math.round((sessions.filter((s) => s.all_tests_passed).length / total) * 100) : 0
+  const avgHints =
+    total > 0
+      ? (sessions.reduce((sum, s) => sum + (s.hints_used ?? 0), 0) / total).toFixed(1)
+      : '0'
 
-  const completedCount = problems.filter((p) => passedProblemIds.has(p.id)).length
-  const attemptedNotPassed = problems.filter(
-    (p) => attemptedProblemIds.has(p.id) && !passedProblemIds.has(p.id)
-  ).length
-  const notStarted = problems.filter((p) => !attemptedProblemIds.has(p.id)).length
+  // Hints trend: last 7 days vs prior 7 days
+  const nowMs = Date.now()
+  const oneWeekAgo = new Date(nowMs - 7 * 24 * 60 * 60 * 1000)
+  const twoWeeksAgo = new Date(nowMs - 14 * 24 * 60 * 60 * 1000)
+  const lastWeekSessions = sessions.filter(
+    (s) => s.ended_at && new Date(s.ended_at) >= oneWeekAgo
+  )
+  const prevWeekSessions = sessions.filter(
+    (s) =>
+      s.ended_at &&
+      new Date(s.ended_at) >= twoWeeksAgo &&
+      new Date(s.ended_at) < oneWeekAgo
+  )
+  const lastWeekAvg =
+    lastWeekSessions.length > 0
+      ? lastWeekSessions.reduce((sum, s) => sum + (s.hints_used ?? 0), 0) /
+        lastWeekSessions.length
+      : null
+  const prevWeekAvg =
+    prevWeekSessions.length > 0
+      ? prevWeekSessions.reduce((sum, s) => sum + (s.hints_used ?? 0), 0) /
+        prevWeekSessions.length
+      : null
+  let hintTrend = 'stable'
+  if (lastWeekAvg !== null && prevWeekAvg !== null) {
+    if (lastWeekAvg > prevWeekAvg + 0.5) hintTrend = 'up'
+    else if (lastWeekAvg < prevWeekAvg - 0.5) hintTrend = 'down'
+  }
 
-  // ── Hints trend (last 10 sessions) ──────────────────────────────────────────
+  const summaryLines = [
+    `Current stage: Stage 1 — JavaScript Fundamentals`,
+    `Days practiced: ${daysPracticed}`,
+    `Current streak: ${streak} days`,
+    `Problems mastered: ${completedCount} / ${problems.length}`,
+    `Overall pass rate: ${passRate}%`,
+    `Average hints per session: ${avgHints} (trending ${hintTrend} vs last week)`,
+  ]
 
-  const last10 = sessions.slice(0, 10)
+  // ── SECTION 3: NEEDS ATTENTION ───────────────────────────────────────────────
 
-  const hintsTrendLines =
-    last10.length === 0
-      ? ['  No sessions yet.']
-      : last10.map((s) => {
-          const title = problemMap.get(s.problem_id)?.title ?? 'Unknown'
-          const outcome = s.all_tests_passed ? 'PASSED' : 'FAILED'
-          return `  ${s.date}  ${title}  hints: ${s.hints_used}  ${outcome}`
-        })
+  const needsAttention: ProblemFlag[] = []
+  const masteredProblems: Problem[] = []
 
-  // ── Weak areas ───────────────────────────────────────────────────────────────
+  for (const problem of problems) {
+    const problemSessions = sessionsByProblem.get(problem.id) ?? []
+    if (problemSessions.length === 0) continue // never attempted
 
-  const tagHintCount = new Map<string, number>()
-  for (const h of hints) {
-    const problem = problemMap.get(h.problem_id)
-    if (!problem) continue
-    for (const tag of problem.tags ?? []) {
-      tagHintCount.set(tag, (tagHintCount.get(tag) ?? 0) + 1)
+    const passed = problemSessions.some((s) => s.all_tests_passed)
+    const attempts = problemSessions.length
+    const lastAttempted = problemSessions[0].date
+
+    const discussedSessions = problemSessions.filter(
+      (s) => s.discussion_attempted && s.discussion_score !== null
+    )
+    const bestScore =
+      discussedSessions.length > 0
+        ? Math.max(...discussedSessions.map((s) => s.discussion_score!))
+        : null
+    const bestFeedbackSession = discussedSessions.find((s) => s.discussion_score === bestScore)
+    const bestFeedback = bestFeedbackSession?.discussion_feedback ?? null
+
+    // Mastered: passed AND discussion score ≥ 70 — excluded from all other sections
+    if (passed && bestScore !== null && bestScore >= 70) {
+      masteredProblems.push(problem)
+      continue
+    }
+
+    if (!passed) {
+      needsAttention.push({ problem, status: 'never_passed', attempts, lastAttempted, bestScore, bestFeedback })
+    } else if (bestScore !== null && bestScore < 70) {
+      needsAttention.push({ problem, status: 'understanding_gap', attempts, lastAttempted, bestScore, bestFeedback })
+    } else if (attempts > 4) {
+      needsAttention.push({ problem, status: 'many_attempts', attempts, lastAttempted, bestScore, bestFeedback })
     }
   }
 
-  const topTags = Array.from(tagHintCount.entries())
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
+  const needsAttentionLines: string[] =
+    needsAttention.length === 0
+      ? ['No gaps detected. Keep going.']
+      : needsAttention.flatMap((item) => {
+          const diff = DIFF_LABEL[item.problem.difficulty] ?? '?'
+          const statusLabel =
+            item.status === 'never_passed'
+              ? 'Never passed'
+              : item.status === 'understanding_gap'
+              ? 'Passed but understanding gap'
+              : `Took ${item.attempts} attempts to pass`
 
-  const weakAreasLines =
-    topTags.length === 0
-      ? ['  No hints used yet.']
-      : topTags.map(([tag, count]) => `  ${tag}: ${count} hint${count === 1 ? '' : 's'} used`)
+          const lines: string[] = [
+            `  ${item.problem.title} [${diff}]`,
+            `  Status: ${statusLabel}`,
+          ]
+          if (item.bestScore !== null) lines.push(`  Discussion score: ${item.bestScore}/100`)
+          if (item.bestFeedback) lines.push(`  Feedback: ${item.bestFeedback}`)
+          lines.push(`  Attempts: ${item.attempts}  |  Last attempted: ${item.lastAttempted}`)
+          lines.push('')
+          return lines
+        })
 
-  // ── Last 10 sessions ─────────────────────────────────────────────────────────
+  // ── SECTION 4: RECENT SESSIONS (last 5) ──────────────────────────────────────
 
-  const last10Lines =
-    last10.length === 0
-      ? ['  No sessions yet.']
-      : last10.map((s, i) => {
+  const last5 = sessions.slice(0, 5)
+
+  const recentLines: string[] =
+    last5.length === 0
+      ? ['No sessions yet.']
+      : last5.flatMap((s, i) => {
           const problem = problemMap.get(s.problem_id)
           const title = problem?.title ?? 'Unknown'
           const diff = problem ? (DIFF_LABEL[problem.difficulty] ?? '?') : '?'
-          const time = formatTime(s.seconds_elapsed)
           const outcome = s.all_tests_passed ? 'PASSED' : 'FAILED'
-          return [
-            `  ${i + 1}. ${s.date} — ${title}`,
-            `     Difficulty: ${diff}  |  Time: ${time}  |  Hints: ${s.hints_used}  |  ${outcome}`,
-          ].join('\n')
+
+          const lines: string[] = [
+            `  ${i + 1}. ${s.date} — ${title} [${diff}]`,
+            `     Time: ${formatTime(s.seconds_elapsed)}  |  Hints: ${s.hints_used}  |  ${outcome}`,
+          ]
+
+          // Failed tests with descriptions
+          const testResults = (s.test_results ?? []) as TestResult[]
+          const failedTests = testResults.filter((r) => !r.passed)
+          if (failedTests.length > 0) {
+            lines.push('     Failed tests:')
+            for (const t of failedTests) {
+              lines.push(`       ✗ ${t.description}`)
+              lines.push(
+                `         expected ${JSON.stringify(t.expected)} · got ${JSON.stringify(t.got)}`
+              )
+            }
+          }
+
+          // Code submitted
+          if (s.code_submitted) {
+            lines.push('     Code submitted:')
+            lines.push('     ```')
+            for (const codeLine of s.code_submitted.split('\n')) {
+              lines.push(`     ${codeLine}`)
+            }
+            lines.push('     ```')
+          }
+
+          // Discussion
+          if (s.discussion_attempted && s.discussion_score !== null) {
+            lines.push(`     Discussion score: ${s.discussion_score}/100`)
+            if (s.discussion_feedback) {
+              lines.push(`     Discussion feedback: ${s.discussion_feedback}`)
+            }
+          }
+
+          lines.push('')
+          return lines
         })
 
-  // ── Discussion insights ───────────────────────────────────────────────────────
+  // ── SECTION 5: MASTERED ───────────────────────────────────────────────────────
+
+  const masteredLine =
+    masteredProblems.length === 0
+      ? 'None yet.'
+      : masteredProblems.map((p) => `✓ ${p.title}`).join(', ')
+
+  // ── SECTION 6: DISCUSSION HEALTH ─────────────────────────────────────────────
 
   const discussionAttempted = sessions.filter((s) => s.discussion_attempted).length
   const discussionSkipped = total - discussionAttempted
-
   const scoredSessions = sessions.filter(
     (s) => s.discussion_attempted && s.discussion_score !== null
   )
@@ -176,29 +289,21 @@ async function buildReport(): Promise<string> {
         )
       : null
 
-  const recentFeedback = scoredSessions.slice(0, 5)
-
-  const discussionInsightLines: string[] = [
+  const discussionLines: string[] = [
     `Discussions completed: ${discussionAttempted}`,
     `Discussions skipped: ${discussionSkipped}`,
     `Average discussion score: ${avgDiscussionScore !== null ? `${avgDiscussionScore}%` : 'N/A'}`,
-    '',
-    'Recent discussion feedback:',
-    ...(recentFeedback.length === 0
-      ? ['  No discussion feedback yet.']
-      : recentFeedback.flatMap((s) => {
-          const title = problemMap.get(s.problem_id)?.title ?? 'Unknown'
-          return [
-            `  - ${title}`,
-            `    Score: ${s.discussion_score}/100`,
-            `    ${s.discussion_feedback ?? '(no feedback)'}`,
-          ]
-        })),
+    ...(avgDiscussionScore !== null && avgDiscussionScore < 70
+      ? [
+          '',
+          'Discussion scores suggest understanding gaps even on passed problems. Focus on discussion mode.',
+        ]
+      : []),
   ]
 
-  // ── Generated timestamp ──────────────────────────────────────────────────────
+  // ── Timestamp ─────────────────────────────────────────────────────────────────
 
-  const now = new Date().toLocaleString('en-GB', {
+  const timestamp = new Date().toLocaleString('en-GB', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -208,37 +313,25 @@ async function buildReport(): Promise<string> {
     timeZone: 'Africa/Nairobi',
   })
 
-  // ── Assemble ─────────────────────────────────────────────────────────────────
+  // ── Assemble ──────────────────────────────────────────────────────────────────
 
   return [
     "=== JOY'S PRACTICE REPORT ===",
-    `Generated: ${now}`,
+    `Generated: ${timestamp}`,
     '',
-    '--- OVERVIEW ---',
-    `Total sessions: ${total}`,
-    `Days practiced: ${daysPracticed}`,
-    `Current streak: ${streak} days`,
-    `Overall pass rate: ${passRate}%`,
-    `Average hints per session: ${avgHints}`,
+    '--- SUMMARY ---',
+    ...summaryLines,
     '',
-    '--- PROGRESSION ---',
-    'Current stage: Stage 1 — JavaScript Fundamentals',
-    `Problems completed (passed at least once): ${completedCount} / ${problems.length}`,
-    `Problems attempted but not yet passed: ${attemptedNotPassed}`,
-    `Problems not started: ${notStarted}`,
+    '--- NEEDS ATTENTION ---',
+    ...needsAttentionLines,
     '',
-    '--- HINTS TREND (last 10 sessions) ---',
-    ...hintsTrendLines,
+    '--- RECENT SESSIONS ---',
+    ...recentLines,
+    '--- MASTERED ---',
+    masteredLine,
     '',
-    '--- WEAK AREAS ---',
-    'Tags where hints were used most:',
-    ...weakAreasLines,
-    '',
-    '--- DISCUSSION INSIGHTS ---',
-    ...discussionInsightLines,
-    '',
-    '--- LAST 10 SESSIONS ---',
-    ...last10Lines,
+    '--- DISCUSSION HEALTH ---',
+    ...discussionLines,
     '',
     '=== END REPORT ===',
   ].join('\n')
